@@ -11,7 +11,7 @@
 - **Spoiler-Free by Default:** Keeps boss and story-secret achievements concealed while showing non-spoiler hidden achievements (such as quirky survival challenges). You can turn this off in the config to keep all hidden achievements concealed like in the base game.
 - **Biome Progression Grouping:** Groups checklist achievements (enemies, bosses, minibosses, craftable items, weapons, cooked dishes, edible foods, trophies, fish and build pieces) by biome progression with `completed / total` headers (e.g., `4 / 10`). Biome names stay hidden as `???` until revealed, or you can click a biome header to reveal it manually.
 - **Per-Entry Reveal & Hide:** Uncompleted requirements are hidden as `???` by default. Click any `???` row to reveal it, use **Reveal** to show all requirements for that achievement, or **Hide** to conceal them again. Revealed entries are remembered.
-- **Hide Completed Filter:** Lets you view only incomplete requirements in achievement details, hiding finished entries and completed biome sections as you browse other achievements until you turn it off.
+- **Hide Completed Filter:** Lets you view only incomplete achievements on the main tab and only incomplete requirements in achievement details (hiding finished entries and completed biome sections as you browse until you turn it off).
 - **Quick Wiki Links:** Click any revealed or completed entry in a checklist achievement to open its Valheim Wiki page in your browser.
 - **Completion Percentage on Tiles:** Shows completion `%` directly on locked checklist and counter achievement tiles.
 - **Reveal All / Hide All Button:** A single button in the corner of the achievements screen lets you reveal all hidden achievements and requirements at once, or hide them all again.

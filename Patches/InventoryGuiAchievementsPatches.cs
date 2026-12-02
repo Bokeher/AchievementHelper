@@ -12,9 +12,20 @@ internal static class InventoryGuiAchievementsPatches
 {
     private const string ProgressBadgeName = "AchievementHelper_ProgressBadge";
     private const string MasterRevealButtonName = "AchievementHelper_MasterRevealButton";
+    private const string MainHideCompletedButtonName = "AchievementHelper_MainHideCompletedButton";
+
+    private static readonly Color FilterActiveTextColor = new(1f, 0.85f, 0.35f, 1f);
+    private static readonly Color FilterActiveBgColor = new(0.85f, 0.65f, 0.2f, 1f);
 
     private static Button? _masterRevealButton;
+    private static Button? _hideCompletedButton;
     private static bool _awaitingMasterConfirm;
+    private static bool _hideCompletedActive;
+
+    internal static void ResetHideCompletedFilter()
+    {
+        _hideCompletedActive = false;
+    }
 
     [HarmonyPrefix]
     [HarmonyPatch(nameof(InventoryGui.UpdateAchievementsList))]
@@ -22,6 +33,14 @@ internal static class InventoryGuiAchievementsPatches
     {
         if (!Plugin.ModEnabled.Value)
         {
+            if (_masterRevealButton != null)
+            {
+                _masterRevealButton.gameObject.SetActive(false);
+            }
+            if (_hideCompletedButton != null)
+            {
+                _hideCompletedButton.gameObject.SetActive(false);
+            }
             return true;
         }
 
@@ -75,8 +94,20 @@ internal static class InventoryGuiAchievementsPatches
         __instance.m_achievementsCompletionRateText.text = $"{unlockedCount}/{ordered.Count}";
         AchievementsGui achievementsGui = __instance.m_achievementsPanel.GetComponent<AchievementsGui>();
 
+        if (!Plugin.ShowHideCompletedFilter.Value)
+        {
+            _hideCompletedActive = false;
+        }
+
+        bool hideCompleted = _hideCompletedActive && Plugin.ShowHideCompletedFilter.Value;
+
         foreach (Achievement item in ordered)
         {
+            if (hideCompleted && item.m_unlocked)
+            {
+                continue;
+            }
+
             RectTransform tile = (RectTransform)UnityEngine.Object.Instantiate(
                 __instance.m_achievementsElementPrefab,
                 __instance.m_achievementsListRoot).transform;
@@ -131,6 +162,7 @@ internal static class InventoryGuiAchievementsPatches
 
         __instance.m_achievementsListScroll.value = 1f;
         UpdateCheatedBanner(__instance);
+        UpdateHideCompletedButton(__instance);
         UpdateMasterRevealButton(__instance);
         return false;
     }
@@ -290,11 +322,11 @@ internal static class InventoryGuiAchievementsPatches
 
         if (clone.transform is RectTransform rt)
         {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
+            rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
             rt.sizeDelta = new Vector2(130f, 32f);
-            rt.anchoredPosition = new Vector2(18f, -10f);
+            rt.anchoredPosition = new Vector2(-100f, -10f);
         }
 
         TMP_Text? label = clone.GetComponentInChildren<TMP_Text>(true);
@@ -306,6 +338,95 @@ internal static class InventoryGuiAchievementsPatches
 
         _masterRevealButton = button;
         return _masterRevealButton;
+    }
+
+    private static void UpdateHideCompletedButton(InventoryGui gui)
+    {
+        Button? button = EnsureHideCompletedButton(gui);
+        if (button == null)
+        {
+            return;
+        }
+
+        if (!Plugin.ShowHideCompletedFilter.Value)
+        {
+            button.gameObject.SetActive(false);
+            return;
+        }
+
+        button.gameObject.SetActive(true);
+        TMP_Text? label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.enableAutoSizing = false;
+            label.fontSize = 14f;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.text = _hideCompletedActive ? "Show Completed" : "Hide Completed";
+            label.color = _hideCompletedActive ? FilterActiveTextColor : Color.white;
+        }
+
+        Image? bg = button.targetGraphic as Image ?? button.GetComponent<Image>();
+        if (bg != null)
+        {
+            bg.color = _hideCompletedActive ? FilterActiveBgColor : Color.white;
+        }
+
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(() =>
+        {
+            _hideCompletedActive = !_hideCompletedActive;
+            gui.UpdateAchievementsList();
+        });
+    }
+
+    private static Button? EnsureHideCompletedButton(InventoryGui gui)
+    {
+        if (_hideCompletedButton != null)
+        {
+            return _hideCompletedButton;
+        }
+
+        Transform container = gui.m_achievementsCompletionRateText != null &&
+                              gui.m_achievementsCompletionRateText.transform.parent != null
+            ? gui.m_achievementsCompletionRateText.transform.parent
+            : gui.m_achievementsPanel.transform;
+
+        Transform? existing = container.Find(MainHideCompletedButtonName);
+        if (existing != null)
+        {
+            _hideCompletedButton = existing.GetComponent<Button>();
+            return _hideCompletedButton;
+        }
+
+        Button? template = EnsureMasterRevealButton(gui);
+        if (template == null)
+        {
+            return null;
+        }
+
+        GameObject clone = UnityEngine.Object.Instantiate(template.gameObject, container);
+        clone.name = MainHideCompletedButtonName;
+        clone.SetActive(true);
+        clone.transform.SetAsLastSibling();
+
+        LayoutElement layoutElement = clone.GetComponent<LayoutElement>() ?? clone.AddComponent<LayoutElement>();
+        layoutElement.ignoreLayout = true;
+
+        Button button = clone.GetComponent<Button>();
+        button.onClick = new Button.ButtonClickedEvent();
+
+        if (clone.transform is RectTransform rt)
+        {
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(168f, 32f);
+            rt.anchoredPosition = new Vector2(18f, -10f);
+        }
+
+        _hideCompletedButton = button;
+        return _hideCompletedButton;
     }
 
     private static void UpdateCheatedBanner(InventoryGui gui)

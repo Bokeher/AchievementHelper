@@ -118,7 +118,7 @@ public class Plugin : BaseUnityPlugin
             "3 - Achievements Tab",
             "Show Hide Completed Button",
             true,
-            "Show the 'Hide Completed' toggle button in multi-entry achievement detail windows.");
+            "Show the 'Hide Completed' toggle button on the achievements tab and in multi-entry achievement detail windows.");
         EnableWikiLinks = Config.Bind(
             "3 - Achievements Tab",
             "Open Wiki On Checklist Click",
@@ -275,6 +275,7 @@ public class Plugin : BaseUnityPlugin
             {
                 InventoryGuiCraftingFilterPatches.ResetFilter();
                 BuildingFilterState.ResetFilterPreservingSelection();
+                InventoryGuiAchievementsPatches.ResetHideCompletedFilter();
             }
 
             RefreshOpenAchievementsPanel();
@@ -290,7 +291,11 @@ public class Plugin : BaseUnityPlugin
         OnlyHideSpoilerAchievements.SettingChanged += (_, _) => RefreshOpenAchievementsPanel();
         ShowCompletionPercentages.SettingChanged += (_, _) => RefreshOpenAchievementsPanel();
         GroupDetailsByBiome.SettingChanged += (_, _) => AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
-        ShowHideCompletedFilter.SettingChanged += (_, _) => AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
+        ShowHideCompletedFilter.SettingChanged += (_, _) =>
+        {
+            RefreshOpenAchievementsPanel();
+            AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
+        };
         EnableWikiLinks.SettingChanged += (_, _) => AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
 
         ShowInventoryItemBadges.SettingChanged += (_, _) => InventoryGridBadgePatches.RefreshOpenInventoryGrids();
