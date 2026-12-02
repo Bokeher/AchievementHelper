@@ -1,26 +1,102 @@
-# AchievementHelper (Valheim Mod)
+# AchievementHelper
 
-Quality-of-life mod for Valheim achievements, crafting/cooking/building tracking, and enemy indicators. See [concept.md](concept.md) and [achievements.md](achievements.md) for the full design.
+A **spoiler-free** quality-of-life mod that enhances Valheim's built-in achievement system — integrated directly into the game's existing menus with no extra popup windows, and **100% safe for existing characters and worlds**.
 
-## Setup
+## What It Does
+- **Spoiler-Free by Default** — Bosses, story secrets, uncompleted entries, and undiscovered biomes stay hidden as `???` until you choose to reveal them.
+- **Grouped by Biome Progression** — Checklist achievements are organized by biome with `completed / total` headers, plus a **Hide Completed** filter to show only what's left.
+- **Merge Progress Across All Characters (Optional)** — Track only your current character (default) or combine progress across all your characters, with optional Steam unlock import.
+- **In-Game Filters, Badges & Tooltips** — Filter crafting, cooking, and building menus to show only missing achievement items, with `!` badges and tooltips in stations, inventory, and chests.
+- **Enemy Health Bar Icons** — Spot undefeated enemies and missing trophies in the world at a glance.
+- **100% Save-Safe** — Never modifies character or world save files. Completely safe to add, turn off, or remove at any time on existing saves.
+- **Fully Configurable** — Every feature can be turned on or off individually.
 
-1. Install **BepInExPack_Valheim** into your Valheim directory.
-2. Configure your local Valheim path using one of:
-   - Copy `Directory.Build.props.example` to `Directory.Build.props` (gitignored) and set `<ValheimDir>`, **or**
-   - Set the `VALHEIM_DIR` environment variable, **or**
-   - Pass `-p:ValheimDir="C:\Path\To\Valheim"` to `dotnet build`.
+> **Want every detail?** See the full [Feature Overview (concept.md)](https://github.com/Bokeher/AchievementHelper/blob/main/concept.md).
 
-## Build & Run
+---
 
-```powershell
-dotnet restore
-dotnet build -p:CopyToPlugins=true
-```
+## Feature Showcase
 
-Or run `run-valheim.cmd` to build, copy the plugin to `BepInEx\plugins\AchievementHelper\`, and launch Valheim via Steam.
+### Achievements Tab
+Track `%` progress directly on locked achievement tiles while keeping bosses and story secrets concealed until you choose to reveal them.
+
+![Achievements Tab](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/01-achievements-tab.jpg)
+
+### Biome Progression & Hide Completed
+Checklist achievements are grouped by biome progression with `completed / total` headers. Filter out finished entries with **Hide Completed**, or click any `???` entry whenever you want to see what's missing.
+
+![Biome Grouping & Hide Completed](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/02-biome-grouping.jpg)
+
+### Crafting & Cooking Filters
+Filter any crafting or cooking station to show only recipes still needed for achievements (`Not Crafted` / `Not Cooked` with remaining count), with `!` badges marking missing recipes.
+
+![Crafting & Cooking Filter](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/03-crafting-cooking.jpg)
+
+### Inventory & Chest Badges + Tooltips
+Spot missing achievement items directly in your inventory and chests with a corner `!` badge (configurable corner) and clear tooltips for uncrafted items, uncooked dishes, uneaten food, uncollected trophies, and uncaught fish.
+
+![Inventory Badges and Tooltips](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/04-inventory-tooltips.jpg)
+
+### Building Menu Filter & Indicator
+Use the **Not Built** filter in your build menu to show only unbuilt achievement pieces, marked with a corner `!` badge and `Not built for achievement` under the piece description.
+
+![Building Menu Filter](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/05-building-menu.jpg)
+
+### Enemy Health Bar Indicators
+Undefeated achievement enemies display a **crossed-swords** icon next to their health bar, and enemies whose trophy you haven't collected yet display a **trophy cup** icon.
+
+![Enemy Health Bar Icons](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/06-enemy-hud.jpg)
+
+### Character vs Global Progress
+- **Character (default):** Tracks progress strictly for your current character.
+- **Global:** Combines progress across all your characters without ever editing your save files.
+- **Import Steam Unlocks (optional):** Marks achievements already unlocked on Steam as completed in-game.
+
+For the complete list of features and behavior, see [concept.md](https://github.com/Bokeher/AchievementHelper/blob/main/concept.md).
+
+---
+
+## Installation
+
+### Thunderstore (Recommended)
+Install using the [Thunderstore Mod Manager](https://www.overwolf.com/app/Thunderstore-Thunderstore_Mod_Manager) (or **r2modman** / **Gale**) and launch Valheim through your mod manager.
+
+### Manual
+1. Install [BepInExPack_Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
+2. Place `AchievementHelper.dll` into `Valheim/BepInEx/plugins/AchievementHelper/`.
+
+## Configuration
+All features can be turned on or off and customized (progress mode, badge corner, tooltips, filters, spoiler rules).
+
+- **In-Game (Recommended):** Install [ConfigurationManager](https://thunderstore.io/c/valheim/p/Azumatt/Official_BepInEx_ConfigurationManager/) and press **`F1`** in-game to change any setting live — changes apply immediately without restarting.
+- **Config File:** Edit `Valheim/BepInEx/config/com.bokeher.achievementhelper.cfg` (or use your mod manager's built-in config editor).
+
+---
+
+## Contact & Bug Reports
+Found a bug, a misclassified item, or have a suggestion?
+
+- **Discord:** `@bokeher` *(feel free to send a friend request / DM)*
+- **GitHub Issues:** [Report a bug or suggestion](https://github.com/Bokeher/AchievementHelper/issues)
+
+This mod is open source — view the code on [GitHub](https://github.com/Bokeher/AchievementHelper).
+
+## Support
+If this mod helped you, please consider supporting me on Ko-fi:
+
+[![Support me on Ko-fi](https://img.shields.io/badge/Support%20me%20on%20Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/bokeher)
 
 ## Credits
-
 - `crossed-swords` icon by [Lorc](https://game-icons.net/1x1/lorc/crossed-swords.html) (CC BY 3.0)
 - `trophy-cup` icon by [Delapouite](https://game-icons.net/1x1/delapouite/trophy-cup.html) (CC BY 3.0)
 
+---
+
+## Building from Source
+1. Install **BepInExPack_Valheim** into your Valheim directory.
+2. Copy `Directory.Build.props.example` to `Directory.Build.props` and set `<ValheimDir>` (or set `VALHEIM_DIR` / pass `-p:ValheimDir="..."`).
+3. Run:
+   ```powershell
+   dotnet restore
+   dotnet build -p:CopyToPlugins=true
+   ```
