@@ -326,7 +326,7 @@ internal static class InventoryGuiAchievementsPatches
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 1f);
             rt.sizeDelta = new Vector2(130f, 32f);
-            rt.anchoredPosition = new Vector2(-100f, -10f);
+            rt.anchoredPosition = new Vector2(-100f, -22f);
         }
 
         TMP_Text? label = clone.GetComponentInChildren<TMP_Text>(true);
@@ -422,7 +422,7 @@ internal static class InventoryGuiAchievementsPatches
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.sizeDelta = new Vector2(168f, 32f);
-            rt.anchoredPosition = new Vector2(18f, -10f);
+            rt.anchoredPosition = new Vector2(18f, -22f);
         }
 
         _hideCompletedButton = button;
