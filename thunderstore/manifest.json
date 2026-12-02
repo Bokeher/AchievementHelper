@@ -1,0 +1,9 @@
+{
+  "name": "AchievementHelper",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/Bokeher/AchievementHelper",
+  "description": "Improved Valheim achievement tracking: grouping by biome, filter missing crafts/foods/builds, easily spot missing items and trophies, merge progress across all characters.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202"
+  ]
+}

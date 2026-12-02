@@ -5,6 +5,7 @@ assembly_valheim.sln
 # Build & IDE artifacts
 bin/
 obj/
+dist/
 .vs/
 *.user
 *.suo
