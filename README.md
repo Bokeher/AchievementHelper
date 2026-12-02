@@ -1,6 +1,8 @@
 # AchievementHelper
 
-A **spoiler-free** quality-of-life mod that enhances Valheim's built-in achievement system — integrated directly into the game's existing menus with no extra popup windows, and **100% safe for existing characters and worlds**.
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/bokeher)
+
+A quality-of-life mod that enhances Valheim's built-in achievement system — making tracking easier with **more detailed progress**, **in-game filters**, and **clear indicators showing what's missing**, while staying spoiler-free by default and **100% safe for existing characters and worlds**.
 
 ## What It Does
 - **Spoiler-Free by Default** — Bosses, story secrets, uncompleted entries, and undiscovered biomes stay hidden as `???` until you choose to reveal them.
@@ -8,7 +10,7 @@ A **spoiler-free** quality-of-life mod that enhances Valheim's built-in achievem
 - **Merge Progress Across All Characters (Optional)** — Track only your current character (default) or combine progress across all your characters, with optional Steam unlock import.
 - **In-Game Filters, Badges & Tooltips** — Filter crafting, cooking, and building menus to show only missing achievement items, with `!` badges and tooltips in stations, inventory, and chests.
 - **Enemy Health Bar Icons** — Spot undefeated enemies and missing trophies in the world at a glance.
-- **100% Save-Safe** — Never modifies character or world save files. Completely safe to add, turn off, or remove at any time on existing saves.
+- **100% Client-Side & Save-Safe** — Runs only on your PC (not required by other players on the server) and never modifies save files. Safe to add, turn off, or remove at any time.
 - **Fully Configurable** — Every feature can be turned on or off individually.
 
 > **Want every detail?** See the full [Feature Overview (concept.md)](https://github.com/Bokeher/AchievementHelper/blob/main/concept.md).
@@ -47,12 +49,20 @@ Undefeated achievement enemies display a **crossed-swords** icon next to their h
 
 ![Enemy Health Bar Icons](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/06-enemy-hud.jpg)
 
-### Character vs Global Progress
-- **Character (default):** Tracks progress strictly for your current character.
-- **Global:** Combines progress across all your characters without ever editing your save files.
-- **Import Steam Unlocks (optional):** Marks achievements already unlocked on Steam as completed in-game.
-
 For the complete list of features and behavior, see [concept.md](https://github.com/Bokeher/AchievementHelper/blob/main/concept.md).
+
+---
+
+## Configuration
+All features can be turned on or off and customized.
+
+- **In-Game (Recommended):** Install [ConfigurationManager](https://thunderstore.io/c/valheim/p/Azumatt/Official_BepInEx_ConfigurationManager/) and press **`F1`** in-game to change any setting live — changes apply immediately without restarting.
+- **Config File:** Edit `Valheim/BepInEx/config/com.bokeher.achievementhelper.cfg` (or use your mod manager's built-in config editor).
+
+### Key Settings
+- **Progress Mode (`Character` / `Global`):** Defaults to `Character` (current character only). Switch to `Global` to combine progress across all your characters without ever editing save files.
+- **Import Steam Unlocks (`Off` / `On`):** Turn on to mark achievements already unlocked on your Steam account as completed in-game.
+- **Inventory Badge Position:** Defaults to `TopLeft` — can be moved to any corner (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
 
 ---
 
@@ -64,12 +74,6 @@ Install using the [Thunderstore Mod Manager](https://www.overwolf.com/app/Thunde
 ### Manual
 1. Install [BepInExPack_Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
 2. Place `AchievementHelper.dll` into `Valheim/BepInEx/plugins/AchievementHelper/`.
-
-## Configuration
-All features can be turned on or off and customized (progress mode, badge corner, tooltips, filters, spoiler rules).
-
-- **In-Game (Recommended):** Install [ConfigurationManager](https://thunderstore.io/c/valheim/p/Azumatt/Official_BepInEx_ConfigurationManager/) and press **`F1`** in-game to change any setting live — changes apply immediately without restarting.
-- **Config File:** Edit `Valheim/BepInEx/config/com.bokeher.achievementhelper.cfg` (or use your mod manager's built-in config editor).
 
 ---
 
