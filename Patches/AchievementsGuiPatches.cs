@@ -1,11 +1,16 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using AchievementHelper.Services;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace AchievementHelper.Patches;
@@ -25,6 +30,28 @@ internal static class AchievementsGuiPatches
     private static bool _hideCompletedActive;
     private static readonly Dictionary<BiomeTier, AchievementDetailUnlockCondition> HiddenBiomeHeaders = new();
     private static readonly Dictionary<string, BiomeTier> StatToBiomeTier = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> WikiUrlCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> WikiLookupInFlight = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Regex RichTextTagRegex = new("<[^>]+>", RegexOptions.Compiled);
+    private static readonly Regex MultiWhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
+
+    private static readonly HashSet<string> WikiLinkChecklistIds = new(StringComparer.Ordinal)
+    {
+        "KillAllCreatures",
+        "KillAllCreaturesHard",
+        "AllBosses",
+        "AllBossesNormal",
+        "AllBossesHard",
+        "AllMiniBosses",
+        "AllItemCraft",
+        "AllWeaponCraft",
+        "AllFoodCooked",
+        "AllFoodEaten",
+        "AllBuildPieces",
+        "FindAllTrophies",
+        "GrindFish",
+        "DeathByTreeAll"
+    };
 
     internal static void RefreshOpenDetailsIfVisible()
     {
@@ -388,7 +415,10 @@ internal static class AchievementsGuiPatches
                 continue;
             }
 
-            entries.Sort((a, b) => string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase));
+            entries.Sort((a, b) => string.Compare(
+                SanitizeWikiName(a.DisplayName),
+                SanitizeWikiName(b.DisplayName),
+                StringComparison.OrdinalIgnoreCase));
 
             bool headerVisible = anyVisibleInGroup ||
                                  AchievementService.IsBiomeHeaderRevealed(achievement, group.Key);
@@ -530,16 +560,24 @@ internal static class AchievementsGuiPatches
         string displayName = AchievementService.FormatStatName(statKey);
         string progressText = $"{AchievementService.FormatAmount(currentAmount)} / {AchievementService.FormatAmount(totalAmount)}";
 
+        Achievement? ach = _currentAchievement;
+        bool allowWikiLink = Plugin.EnableWikiLinks.Value &&
+                             ach != null &&
+                             WikiLinkChecklistIds.Contains(ach.m_id);
+
         if (currentAmount >= totalAmount)
         {
             row.StatName.color = CompletedColor;
             row.Progress.color = CompletedColor;
             row.StatName.text = displayName;
             row.Progress.text = progressText;
+            if (allowWikiLink)
+            {
+                MakeRowClickableForWiki(row, displayName);
+            }
             return false;
         }
 
-        Achievement? ach = _currentAchievement;
         AchievementDisplayMode mode = ach != null
             ? AchievementService.GetDisplayMode(ach)
             : AchievementDisplayMode.Revealable;
@@ -551,6 +589,10 @@ internal static class AchievementsGuiPatches
             row.Progress.color = RevealedProgressColor;
             row.StatName.text = displayName;
             row.Progress.text = progressText;
+            if (allowWikiLink)
+            {
+                MakeRowClickableForWiki(row, displayName);
+            }
             return false;
         }
 
@@ -622,8 +664,16 @@ internal static class AchievementsGuiPatches
             AchievementService.RevealStat(achievement, statKey);
             row.StatName.color = RevealedNameColor;
             row.StatName.text = displayName;
-            bg.color = Color.clear;
-            UnityEngine.Object.Destroy(rowButton);
+
+            if (Plugin.EnableWikiLinks.Value && WikiLinkChecklistIds.Contains(achievement.m_id))
+            {
+                MakeRowClickableForWiki(row, displayName, initiallyHovered: true);
+            }
+            else
+            {
+                bg.color = Color.clear;
+                UnityEngine.Object.Destroy(rowButton);
+            }
 
             if (!AchievementService.HasAnyUnrevealedCondition(achievement))
             {
@@ -639,6 +689,214 @@ internal static class AchievementsGuiPatches
 
             UpdateRevealButton(gui, achievement);
         });
+    }
+
+    private static void MakeRowClickableForWiki(
+        AchievementDetailUnlockCondition row,
+        string displayName,
+        bool initiallyHovered = false)
+    {
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            return;
+        }
+
+        Image bg = row.gameObject.GetComponent<Image>() ?? row.gameObject.AddComponent<Image>();
+        bg.color = new Color(1f, 1f, 1f, 0.01f);
+        bg.raycastTarget = true;
+
+        Button rowButton = row.gameObject.GetComponent<Button>() ?? row.gameObject.AddComponent<Button>();
+        ColorBlock colors = rowButton.colors;
+        colors.normalColor = new Color(1f, 1f, 1f, 0.01f);
+        colors.highlightedColor = new Color(1f, 0.85f, 0.4f, 0.14f);
+        colors.pressedColor = new Color(1f, 0.85f, 0.4f, 0.25f);
+        colors.selectedColor = colors.highlightedColor;
+        rowButton.colors = colors;
+        rowButton.targetGraphic = bg;
+
+        WikiRowHoverHint hoverHint = row.gameObject.GetComponent<WikiRowHoverHint>() ?? row.gameObject.AddComponent<WikiRowHoverHint>();
+        hoverHint.Init(row.StatName, displayName, initiallyHovered);
+
+        rowButton.onClick = new Button.ButtonClickedEvent();
+        rowButton.onClick.AddListener(() => OpenWikiForItem(displayName, hoverHint));
+    }
+
+    private static string SanitizeWikiName(string rawName)
+    {
+        if (string.IsNullOrWhiteSpace(rawName))
+        {
+            return string.Empty;
+        }
+
+        string withoutTags = RichTextTagRegex.Replace(rawName, string.Empty);
+        return MultiWhitespaceRegex.Replace(withoutTags, " ").Trim();
+    }
+
+    private static void OpenWikiForItem(string displayName, WikiRowHoverHint? hoverHint)
+    {
+        string cleanName = SanitizeWikiName(displayName);
+        if (string.IsNullOrEmpty(cleanName))
+        {
+            return;
+        }
+
+        if (WikiUrlCache.TryGetValue(cleanName, out string cachedUrl))
+        {
+            hoverHint?.ShowOpened();
+            MessageHud.instance?.ShowMessage(MessageHud.MessageType.TopLeft, $"Wiki opened: {cleanName}");
+            Application.OpenURL(cachedUrl);
+            return;
+        }
+
+        if (!WikiLookupInFlight.Add(cleanName))
+        {
+            return;
+        }
+
+        hoverHint?.ShowOpening();
+        if (Plugin.Instance != null)
+        {
+            Plugin.Instance.StartCoroutine(ResolveAndOpenWikiUrl(cleanName, hoverHint));
+        }
+        else
+        {
+            WikiLookupInFlight.Remove(cleanName);
+            hoverHint?.ShowOpened();
+            MessageHud.instance?.ShowMessage(MessageHud.MessageType.TopLeft, $"Wiki opened: {cleanName}");
+            string wikiTitle = cleanName.Replace(' ', '_');
+            Application.OpenURL($"https://valheim.fandom.com/wiki/{Uri.EscapeDataString(wikiTitle)}");
+        }
+    }
+
+    private static IEnumerator ResolveAndOpenWikiUrl(string cleanName, WikiRowHoverHint? hoverHint)
+    {
+        string wikiTitle = cleanName.Replace(' ', '_');
+        string directUrl = $"https://valheim.fandom.com/wiki/{Uri.EscapeDataString(wikiTitle)}";
+        string searchUrl = $"https://valheim.fandom.com/wiki/Special:Search?query={Uri.EscapeDataString(cleanName)}&scope=internal";
+        string apiUrl = $"https://valheim.fandom.com/api.php?action=query&titles={Uri.EscapeDataString(wikiTitle)}&redirects=1&format=json";
+
+        Task<(string url, bool cacheable)> lookupTask = Task.Run(() => CheckWikiPageExists(apiUrl, directUrl, searchUrl));
+        while (!lookupTask.IsCompleted)
+        {
+            yield return null;
+        }
+
+        WikiLookupInFlight.Remove(cleanName);
+
+        string targetUrl = directUrl;
+        if (!lookupTask.IsFaulted && !lookupTask.IsCanceled)
+        {
+            targetUrl = lookupTask.Result.url;
+            if (lookupTask.Result.cacheable)
+            {
+                WikiUrlCache[cleanName] = targetUrl;
+            }
+        }
+
+        hoverHint?.ShowOpened();
+        MessageHud.instance?.ShowMessage(MessageHud.MessageType.TopLeft, $"Wiki opened: {cleanName}");
+        Application.OpenURL(targetUrl);
+    }
+
+    private static (string url, bool cacheable) CheckWikiPageExists(string apiUrl, string directUrl, string searchUrl)
+    {
+        try
+        {
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(apiUrl);
+            request.Method = "GET";
+            request.Timeout = 2000;
+            request.ReadWriteTimeout = 2000;
+            request.UserAgent = $"{Plugin.ModName}/{Plugin.ModVersion}";
+
+            using HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+            using Stream? stream = response.GetResponseStream();
+            if (stream == null)
+            {
+                return (directUrl, false);
+            }
+
+            using StreamReader reader = new(stream);
+            string body = reader.ReadToEnd();
+
+            if (body.Contains("\"missing\""))
+            {
+                return (searchUrl, true);
+            }
+
+            if (body.Contains("\"pageid\""))
+            {
+                return (directUrl, true);
+            }
+
+            return (directUrl, false);
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.LogDebug($"Wiki lookup failed for {apiUrl}: {ex.Message}");
+            return (directUrl, false);
+        }
+    }
+
+    private sealed class WikiRowHoverHint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        private const string HoverSuffix = "  <color=#B8C8D8><size=85%>(click for wiki)</size></color>";
+        private const string OpeningSuffix = "  <color=#FFD166><size=85%>(opening wiki...)</size></color>";
+        private const string OpenedSuffix = "  <color=#88E088><size=85%>(wiki opened)</size></color>";
+
+        private TMP_Text? _label;
+        private string _baseText = string.Empty;
+        private bool _isHovered;
+
+        public void Init(TMP_Text label, string baseText, bool initiallyHovered = false)
+        {
+            _label = label;
+            _baseText = baseText;
+            _isHovered = initiallyHovered;
+            _label.text = initiallyHovered ? _baseText + HoverSuffix : _baseText;
+        }
+
+        public void ShowOpening()
+        {
+            if (_label != null && _isHovered)
+            {
+                _label.text = _baseText + OpeningSuffix;
+            }
+        }
+
+        public void ShowOpened()
+        {
+            if (_label != null && _isHovered)
+            {
+                _label.text = _baseText + OpenedSuffix;
+            }
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _isHovered = true;
+            if (_label != null)
+            {
+                _label.text = _baseText + HoverSuffix;
+            }
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _isHovered = false;
+            if (_label != null)
+            {
+                _label.text = _baseText;
+            }
+        }
+
+        private void OnDisable()
+        {
+            _isHovered = false;
+            if (_label != null)
+            {
+                _label.text = _baseText;
+            }
+        }
     }
 
     private static void ClearDetailsRows(AchievementsGui gui)

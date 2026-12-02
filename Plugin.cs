@@ -31,6 +31,7 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<bool> ShowCompletionPercentages = null!;
     internal static ConfigEntry<bool> GroupDetailsByBiome = null!;
     internal static ConfigEntry<bool> ShowHideCompletedFilter = null!;
+    internal static ConfigEntry<bool> EnableWikiLinks = null!;
 
     // 4 - Item Tooltips
     internal static ConfigEntry<bool> ShowNotCraftedTooltip = null!;
@@ -118,6 +119,11 @@ public class Plugin : BaseUnityPlugin
             "Show Hide Completed Button",
             true,
             "Show the 'Hide Completed' toggle button in multi-entry achievement detail windows.");
+        EnableWikiLinks = Config.Bind(
+            "3 - Achievements Tab",
+            "Open Wiki On Checklist Click",
+            true,
+            "Click a revealed or completed entry in achievement checklists to open its Valheim Wiki page in your browser.");
 
         // [4 - Item Tooltips]
         ShowNotCraftedTooltip = Config.Bind(
@@ -285,6 +291,7 @@ public class Plugin : BaseUnityPlugin
         ShowCompletionPercentages.SettingChanged += (_, _) => RefreshOpenAchievementsPanel();
         GroupDetailsByBiome.SettingChanged += (_, _) => AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
         ShowHideCompletedFilter.SettingChanged += (_, _) => AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
+        EnableWikiLinks.SettingChanged += (_, _) => AchievementsGuiPatches.RefreshOpenDetailsIfVisible();
 
         ShowInventoryItemBadges.SettingChanged += (_, _) => InventoryGridBadgePatches.RefreshOpenInventoryGrids();
         InventoryBadgeCorner.SettingChanged += (_, _) => InventoryGridBadgePatches.RefreshOpenInventoryGrids();

@@ -10,6 +10,7 @@ A quality-of-life mod that enhances Valheim's built-in achievement system — ma
 - **Merge Progress Across All Characters (Optional)** — Track only your current character (default) or combine progress across all your characters, with optional Steam unlock import.
 - **In-Game Filters, Badges & Tooltips** — Filter crafting, cooking, and building menus to show only missing achievement items, with `!` badges and tooltips in stations, inventory, and chests.
 - **Enemy Health Bar Icons** — Spot undefeated enemies and missing trophies in the world at a glance.
+- **One-Click Valheim Wiki** — Click any revealed or completed checklist entry to open its Valheim Wiki page in your browser.
 - **100% Client-Side & Save-Safe** — Runs only on your PC (not required by other players on the server) and never modifies save files. Safe to add, turn off, or remove at any time.
 - **Fully Configurable** — Every feature can be turned on or off individually.
 
@@ -28,6 +29,11 @@ Track `%` progress directly on locked achievement tiles while keeping bosses and
 Checklist achievements are grouped by biome progression with `completed / total` headers. Filter out finished entries with **Hide Completed**, or click any `???` entry whenever you want to see what's missing.
 
 ![Biome Grouping & Hide Completed](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/02-biome-grouping.jpg)
+
+### One-Click Valheim Wiki
+Click any revealed entry in a checklist to open its Valheim Wiki page directly in your browser.
+
+![One-Click Valheim Wiki](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/07-wiki-links.jpg)
 
 ### Crafting & Cooking Filters
 Filter any crafting or cooking station to show only recipes still needed for achievements (`Not Crafted` / `Not Cooked` with remaining count), with `!` badges marking missing recipes.
