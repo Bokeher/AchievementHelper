@@ -1075,7 +1075,7 @@ internal static class AchievementsGuiPatches
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(168f, 30f);
+            rt.sizeDelta = new Vector2(205f, 30f);
             rt.anchoredPosition = new Vector2(14f, -17f);
         }
 
@@ -1089,7 +1089,7 @@ internal static class AchievementsGuiPatches
             label.enableAutoSizing = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
-            label.text = "Hide Completed";
+            label.text = _hideCompletedActive ? "Hide Completed [ON]" : "Hide Completed [OFF]";
             label.fontSize = 15f;
             label.color = _hideCompletedActive ? FilterActiveTextColor : _defaultHideButtonTextColor.Value;
         }
