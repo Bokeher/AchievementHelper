@@ -326,15 +326,15 @@ internal static class InventoryGuiAchievementsPatches
             rt.anchorMin = new Vector2(1f, 1f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 1f);
-            rt.sizeDelta = new Vector2(130f, 32f);
-            rt.anchoredPosition = new Vector2(-100f, -27f);
+            rt.sizeDelta = new Vector2(130f, 36f);
+            rt.anchoredPosition = new Vector2(-100f, -25f);
         }
 
         TMP_Text? label = clone.GetComponentInChildren<TMP_Text>(true);
         if (label != null)
         {
             label.text = "Reveal All";
-            label.fontSize = Mathf.Min(label.fontSize, 16f);
+            label.fontSize = 16f;
         }
 
         _masterRevealButton = button;
@@ -364,7 +364,7 @@ internal static class InventoryGuiAchievementsPatches
                 _defaultHideButtonTextColor = label.color;
             }
             label.enableAutoSizing = false;
-            label.fontSize = 14f;
+            label.fontSize = 16f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             label.text = "Hide Completed";
@@ -426,8 +426,8 @@ internal static class InventoryGuiAchievementsPatches
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(168f, 32f);
-            rt.anchoredPosition = new Vector2(18f, -27f);
+            rt.sizeDelta = new Vector2(168f, 36f);
+            rt.anchoredPosition = new Vector2(22f, -25f);
         }
 
         _hideCompletedButton = button;

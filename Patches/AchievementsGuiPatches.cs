@@ -1090,7 +1090,7 @@ internal static class AchievementsGuiPatches
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             label.text = "Hide Completed";
-            label.fontSize = 14f;
+            label.fontSize = 15f;
             label.color = _hideCompletedActive ? FilterActiveTextColor : _defaultHideButtonTextColor.Value;
         }
 
