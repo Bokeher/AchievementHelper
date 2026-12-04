@@ -28,6 +28,7 @@ internal static class AchievementsGuiPatches
     private static Button? _hideButton;
     private static Button? _hideCompletedButton;
     private static bool _hideCompletedActive;
+    private static Color? _defaultHideButtonTextColor;
     private static readonly Dictionary<BiomeTier, AchievementDetailUnlockCondition> HiddenBiomeHeaders = new();
     private static readonly Dictionary<string, BiomeTier> StatToBiomeTier = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, string> WikiUrlCache = new(StringComparer.OrdinalIgnoreCase);
@@ -80,7 +81,7 @@ internal static class AchievementsGuiPatches
     private static readonly Color RevealedNameColor = new(0.88f, 0.88f, 0.88f, 1f);
     private static readonly Color RevealedProgressColor = new(1f, 0.85f, 0.4f, 1f);
     private static readonly Color HiddenColor = Color.gray;
-    private static readonly Color FilterActiveTextColor = new(1f, 0.85f, 0.35f, 1f);
+    private static readonly Color FilterActiveTextColor = new(1f, 0.92f, 0.55f, 1f);
     private static readonly Color FilterActiveBgColor = new(0.85f, 0.65f, 0.2f, 1f);
 
     [HarmonyPrefix]
@@ -1081,12 +1082,16 @@ internal static class AchievementsGuiPatches
         TMP_Text? label = btn.GetComponentInChildren<TMP_Text>(true);
         if (label != null)
         {
+            if (!_defaultHideButtonTextColor.HasValue)
+            {
+                _defaultHideButtonTextColor = label.color;
+            }
             label.enableAutoSizing = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             label.text = "Hide Completed";
             label.fontSize = 14f;
-            label.color = _hideCompletedActive ? FilterActiveTextColor : Color.white;
+            label.color = _hideCompletedActive ? FilterActiveTextColor : _defaultHideButtonTextColor.Value;
         }
 
         Image? bg = btn.GetComponent<Image>();

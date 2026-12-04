@@ -7,8 +7,8 @@ namespace AchievementHelper.UI;
 
 internal sealed class FilterToggleButton
 {
-    private static readonly Color ActiveTextColor = new(1f, 0.88f, 0.42f, 1f);
-    private static readonly Color InactiveTextColor = new(0.9f, 0.9f, 0.9f, 1f);
+    private static readonly Color ActiveTextColor = new(1f, 0.92f, 0.55f, 1f);
+    private static readonly Color FallbackVanillaTextColor = new(1f, 0.72f, 0.25f, 1f);
 
     private static readonly Color ActiveButtonColor = new(1f, 0.78f, 0.32f, 1f);
     private static readonly Color ActiveButtonHoverColor = new(1f, 0.86f, 0.46f, 1f);
@@ -17,6 +17,7 @@ internal sealed class FilterToggleButton
     private readonly TMP_Text? _label;
     private readonly ColorBlock _defaultColors;
     private readonly Color _defaultGraphicColor;
+    private readonly Color _defaultTextColor;
 
     private string? _lastText;
     private bool? _lastActive;
@@ -27,6 +28,7 @@ internal sealed class FilterToggleButton
         _label = button.GetComponentInChildren<TMP_Text>(true);
         _defaultColors = button.colors;
         _defaultGraphicColor = button.targetGraphic != null ? button.targetGraphic.color : Color.white;
+        _defaultTextColor = _label != null ? _label.color : FallbackVanillaTextColor;
     }
 
     public bool IsAlive => _button != null;
@@ -152,7 +154,7 @@ internal sealed class FilterToggleButton
     {
         if (_label != null)
         {
-            _label.color = active ? ActiveTextColor : InactiveTextColor;
+            _label.color = active ? ActiveTextColor : _defaultTextColor;
         }
 
         if (active)

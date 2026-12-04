@@ -14,11 +14,12 @@ internal static class InventoryGuiAchievementsPatches
     private const string MasterRevealButtonName = "AchievementHelper_MasterRevealButton";
     private const string MainHideCompletedButtonName = "AchievementHelper_MainHideCompletedButton";
 
-    private static readonly Color FilterActiveTextColor = new(1f, 0.85f, 0.35f, 1f);
+    private static readonly Color FilterActiveTextColor = new(1f, 0.92f, 0.55f, 1f);
     private static readonly Color FilterActiveBgColor = new(0.85f, 0.65f, 0.2f, 1f);
 
     private static Button? _masterRevealButton;
     private static Button? _hideCompletedButton;
+    private static Color? _defaultHideButtonTextColor;
     private static bool _awaitingMasterConfirm;
     private static bool _hideCompletedActive;
 
@@ -358,12 +359,16 @@ internal static class InventoryGuiAchievementsPatches
         TMP_Text? label = button.GetComponentInChildren<TMP_Text>(true);
         if (label != null)
         {
+            if (!_defaultHideButtonTextColor.HasValue)
+            {
+                _defaultHideButtonTextColor = label.color;
+            }
             label.enableAutoSizing = false;
             label.fontSize = 14f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             label.text = "Hide Completed";
-            label.color = _hideCompletedActive ? FilterActiveTextColor : Color.white;
+            label.color = _hideCompletedActive ? FilterActiveTextColor : _defaultHideButtonTextColor.Value;
         }
 
         Image? bg = button.targetGraphic as Image ?? button.GetComponent<Image>();
