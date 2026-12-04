@@ -326,7 +326,7 @@ internal static class InventoryGuiAchievementsPatches
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 1f);
             rt.sizeDelta = new Vector2(130f, 32f);
-            rt.anchoredPosition = new Vector2(-100f, -22f);
+            rt.anchoredPosition = new Vector2(-100f, -27f);
         }
 
         TMP_Text? label = clone.GetComponentInChildren<TMP_Text>(true);
@@ -362,7 +362,7 @@ internal static class InventoryGuiAchievementsPatches
             label.fontSize = 14f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
-            label.text = _hideCompletedActive ? "Show Completed" : "Hide Completed";
+            label.text = "Hide Completed";
             label.color = _hideCompletedActive ? FilterActiveTextColor : Color.white;
         }
 
@@ -422,7 +422,7 @@ internal static class InventoryGuiAchievementsPatches
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
             rt.sizeDelta = new Vector2(168f, 32f);
-            rt.anchoredPosition = new Vector2(18f, -22f);
+            rt.anchoredPosition = new Vector2(18f, -27f);
         }
 
         _hideCompletedButton = button;
