@@ -965,7 +965,11 @@ internal static class AchievementsGuiPatches
             {
                 if (revealBtn.transform is RectTransform rt)
                 {
-                    rt.anchoredPosition = new Vector2(-14f, -17f);
+                    rt.anchorMin = new Vector2(1f, 0f);
+                    rt.anchorMax = new Vector2(1f, 0f);
+                    rt.pivot = new Vector2(1f, 0f);
+                    rt.sizeDelta = new Vector2(82f, 34f);
+                    rt.anchoredPosition = new Vector2(-14f, 18f);
                 }
 
                 revealBtn.transform.SetAsLastSibling();
@@ -986,7 +990,11 @@ internal static class AchievementsGuiPatches
             {
                 if (hideBtn.transform is RectTransform rt)
                 {
-                    rt.anchoredPosition = new Vector2(showReveal ? -126f : -14f, -17f);
+                    rt.anchorMin = new Vector2(1f, 0f);
+                    rt.anchorMax = new Vector2(1f, 0f);
+                    rt.pivot = new Vector2(1f, 0f);
+                    rt.sizeDelta = new Vector2(82f, 34f);
+                    rt.anchoredPosition = new Vector2(showReveal ? -102f : -14f, 18f);
                 }
 
                 hideBtn.transform.SetAsLastSibling();
@@ -1038,11 +1046,11 @@ internal static class AchievementsGuiPatches
 
         if (clone.transform is RectTransform rt)
         {
-            rt.anchorMin = new Vector2(1f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.sizeDelta = new Vector2(105f, 30f);
-            rt.anchoredPosition = new Vector2(-14f, -17f);
+            rt.anchorMin = new Vector2(1f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(1f, 0f);
+            rt.sizeDelta = new Vector2(82f, 34f);
+            rt.anchoredPosition = new Vector2(-14f, 18f);
         }
 
         TMP_Text? label = clone.GetComponentInChildren<TMP_Text>(true);
@@ -1072,11 +1080,11 @@ internal static class AchievementsGuiPatches
 
         if (btn.transform is RectTransform rt)
         {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(205f, 30f);
-            rt.anchoredPosition = new Vector2(14f, -17f);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.sizeDelta = new Vector2(196f, 34f);
+            rt.anchoredPosition = new Vector2(14f, 18f);
         }
 
         TMP_Text? label = btn.GetComponentInChildren<TMP_Text>(true);
