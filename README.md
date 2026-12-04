@@ -103,10 +103,39 @@ If this mod helped you, please consider supporting me on Ko-fi:
 ---
 
 ## Building from Source
-1. Install **BepInExPack_Valheim** into your Valheim directory.
-2. Copy `Directory.Build.props.example` to `Directory.Build.props` and set `<ValheimDir>` (or set `VALHEIM_DIR` / pass `-p:ValheimDir="..."`).
-3. Run:
+
+### Prerequisites
+- [.NET SDK](https://dotnet.microsoft.com/download)
+- Valheim installed with [BepInExPack_Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/)
+
+### Steps
+1. Clone the repository:
+   ```powershell
+   git clone https://github.com/Bokeher/AchievementHelper.git
+   cd AchievementHelper
+   ```
+2. Copy `Directory.Build.props.example` to `Directory.Build.props` and set `<ValheimDir>` to your Valheim installation folder:
+   ```xml
+   <ValheimDir>C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimDir>
+   ```
+   *(Alternatively, pass `-p:ValheimDir="C:\Path\To\Valheim"` directly to `dotnet build`.)*
+3. Restore dependencies and build:
    ```powershell
    dotnet restore
-   dotnet build -p:CopyToPlugins=true
+   dotnet build
    ```
+   - Output DLL: `bin/Debug/net48/AchievementHelper.dll`
+   - To copy it directly into `Valheim/BepInEx/plugins/AchievementHelper/`, run:
+     ```powershell
+     dotnet build -p:CopyToPlugins=true
+     ```
+
+### Useful Commands
+- Build, copy the plugin to `BepInEx/plugins/`, and launch Valheim via Steam:
+  ```powershell
+  .\run-valheim.cmd
+  ```
+- Create a Release Thunderstore `.zip` package (`dist/AchievementHelper-<version>.zip`):
+  ```powershell
+  .\pack-release.ps1
+  ```
