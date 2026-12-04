@@ -5,11 +5,13 @@
 A quality-of-life mod that enhances Valheim's built-in achievement system — making tracking easier with **more detailed progress**, **in-game filters**, and **clear indicators showing what's missing**, while staying spoiler-free by default and **100% safe for existing characters and worlds**.
 
 ## What It Does
-- **Spoiler-Free by Default** — Bosses, story secrets, uncompleted entries, and undiscovered biomes stay hidden as `???` until you choose to reveal them.
-- **Grouped by Biome Progression** — Checklist achievements are organized by biome with `completed / total` headers, plus a **Hide Completed** filter to show only what's left.
-- **Merge Progress Across All Characters (Optional)** — Track only your current character (default) or combine progress across all your characters, with optional Steam unlock import.
-- **In-Game Filters, Badges & Tooltips** — Filter crafting, cooking, and building menus to show only missing achievement items, with `!` badges and tooltips in stations, inventory, and chests.
-- **Enemy Health Bar Icons** — Spot undefeated enemies and missing trophies in the world at a glance.
+- **Spoiler-Free** — Bosses, story secrets, uncompleted entries, and undiscovered biomes stay hidden until you unlock them or choose to reveal them.
+- **Grouped by Biome Progression** — Checklist achievements are organized by biomes.
+- **Hide Completed** — Filter out completed achievements and entries to see only what's left.
+- **Merge Progress Across All Characters (Optional)** — Track only your current character (default) or combine progress across all your characters (can be changed in config).
+- **Filters** — Filter crafting, cooking, and building menus to show only missing achievement items.
+- **Missing Badges & Tooltips** — Shows `!` and adds tooltips on missing crafted/eaten/cooked/built items.
+- **Enemy Indicators** — Displays icons next to enemy health bars for undefeated enemies and missing trophies.
 - **One-Click Valheim Wiki** — Click any revealed or completed checklist entry to open its Valheim Wiki page in your browser.
 - **100% Client-Side & Save-Safe** — Runs only on your PC (not required by other players on the server) and never modifies save files. Safe to add, turn off, or remove at any time.
 - **Fully Configurable** — Every feature can be turned on or off individually.
@@ -21,12 +23,12 @@ A quality-of-life mod that enhances Valheim's built-in achievement system — ma
 ## Feature Showcase
 
 ### Achievements Tab
-Track `%` progress directly on locked achievement tiles while keeping bosses and story secrets concealed until you choose to reveal them.
+Shows **percentage progress** directly on locked achievements and lets you reveal hidden achievements.
 
 ![Achievements Tab](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/01-achievements-tab.jpg)
 
 ### Biome Progression & Hide Completed
-Checklist achievements are grouped by biome progression with `completed / total` headers. Toggle **Hide Completed** to instantly show only what's left, or click any `???` entry whenever you want to reveal it.
+Checklist achievements are grouped by biomes. Toggle **Hide Completed** to instantly show only what's left, or click any hidden entry to reveal it.
 
 | Filter OFF | Filter ON |
 | :---: | :---: |
@@ -38,19 +40,19 @@ Click any revealed entry in a checklist to open its Valheim Wiki page directly i
 ![One-Click Valheim Wiki](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/07-wiki-links.jpg)
 
 ### Crafting & Cooking Filters
-Filter any crafting or cooking station to show only recipes still needed for achievements (`Not Crafted` / `Not Cooked` with remaining count), with `!` badges marking missing recipes.
+Filter any crafting or cooking station to show only recipes still needed for achievements.
 
 | Filter OFF | Filter ON |
 | :---: | :---: |
 | ![Crafting Filter - OFF](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/03-crafting-cooking.jpg) | ![Crafting Filter - ON](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/03-crafting-cooking-on.jpg) |
 
-### Inventory & Chest Badges + Tooltips
-Spot missing achievement items directly in your inventory and chests with a corner `!` badge (configurable corner) and clear tooltips for uncrafted items, uncooked dishes, uneaten food, uncollected trophies, and uncaught fish.
+### Missing Badges & Tooltips
+Spot missing items directly in your inventory with a corner `!` badge and tooltips for uncrafted items, uncooked dishes, uneaten food, uncollected trophies, and uncaught fish.
 
 ![Inventory Badges and Tooltips](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/04-inventory-tooltips.jpg)
 
-### Building Menu Filter & Indicator
-Use the **Not Built** filter in your build menu to show only unbuilt achievement pieces, marked with a corner `!` badge and `Not built for achievement` under the piece description.
+### Building Menu Filter
+Use the **Not Built** filter in your build menu to show only unbuilt achievement pieces.
 
 **Filter OFF**
 
@@ -60,8 +62,8 @@ Use the **Not Built** filter in your build menu to show only unbuilt achievement
 
 ![Building Menu - Filter ON](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/05-building-menu-on.jpg)
 
-### Enemy Health Bar Indicators
-Undefeated achievement enemies display a **crossed-swords** icon next to their health bar, and enemies whose trophy you haven't collected yet display a **trophy cup** icon.
+### Enemy Indicators
+Undefeated enemies display a **crossed-swords** icon next to their health bar, and enemies whose trophy you haven't collected display a **trophy cup** icon.
 
 ![Enemy Health Bar Icons](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/06-enemy-hud.jpg)
 
