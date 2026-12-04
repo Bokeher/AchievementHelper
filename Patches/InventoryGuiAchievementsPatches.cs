@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AchievementHelper.Services;
+using AchievementHelper.UI;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -14,12 +15,8 @@ internal static class InventoryGuiAchievementsPatches
     private const string MasterRevealButtonName = "AchievementHelper_MasterRevealButton";
     private const string MainHideCompletedButtonName = "AchievementHelper_MainHideCompletedButton";
 
-    private static readonly Color FilterActiveTextColor = new(1f, 0.92f, 0.55f, 1f);
-    private static readonly Color FilterActiveBgColor = new(0.85f, 0.65f, 0.2f, 1f);
-
     private static Button? _masterRevealButton;
-    private static Button? _hideCompletedButton;
-    private static Color? _defaultHideButtonTextColor;
+    private static FilterToggleButton? _hideCompletedButton;
     private static bool _awaitingMasterConfirm;
     private static bool _hideCompletedActive;
 
@@ -38,10 +35,7 @@ internal static class InventoryGuiAchievementsPatches
             {
                 _masterRevealButton.gameObject.SetActive(false);
             }
-            if (_hideCompletedButton != null)
-            {
-                _hideCompletedButton.gameObject.SetActive(false);
-            }
+            _hideCompletedButton?.SetVisible(false);
             return true;
         }
 
@@ -343,95 +337,47 @@ internal static class InventoryGuiAchievementsPatches
 
     private static void UpdateHideCompletedButton(InventoryGui gui)
     {
-        Button? button = EnsureHideCompletedButton(gui);
-        if (button == null)
-        {
-            return;
-        }
-
         if (!Plugin.ShowHideCompletedFilter.Value)
         {
-            button.gameObject.SetActive(false);
+            _hideCompletedButton?.SetVisible(false);
             return;
         }
 
-        button.gameObject.SetActive(true);
-        TMP_Text? label = button.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
+        if (_hideCompletedButton == null || !_hideCompletedButton.IsAlive)
         {
-            if (!_defaultHideButtonTextColor.HasValue)
-            {
-                _defaultHideButtonTextColor = label.color;
-            }
-            label.enableAutoSizing = false;
-            label.fontSize = 16f;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Overflow;
-            label.text = _hideCompletedActive ? "Hide Completed [ON]" : "Hide Completed [OFF]";
-            label.color = _hideCompletedActive ? FilterActiveTextColor : _defaultHideButtonTextColor.Value;
+            Transform container = gui.m_achievementsCompletionRateText != null &&
+                                  gui.m_achievementsCompletionRateText.transform.parent != null
+                ? gui.m_achievementsCompletionRateText.transform.parent
+                : gui.m_achievementsPanel.transform;
+
+            _hideCompletedButton = FilterToggleButton.CreateOrAttach(
+                container,
+                MainHideCompletedButtonName,
+                EnsureMasterRevealButton(gui),
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(22f, -25f),
+                new Vector2(218f, 36f),
+                () =>
+                {
+                    _hideCompletedActive = !_hideCompletedActive;
+                    gui.UpdateAchievementsList();
+                },
+                fontSize: 16f);
         }
 
-        Image? bg = button.targetGraphic as Image ?? button.GetComponent<Image>();
-        if (bg != null)
+        if (_hideCompletedButton == null)
         {
-            bg.color = _hideCompletedActive ? FilterActiveBgColor : Color.white;
+            return;
         }
 
-        button.onClick = new Button.ButtonClickedEvent();
-        button.onClick.AddListener(() =>
+        _hideCompletedButton.SetOnClick(() =>
         {
             _hideCompletedActive = !_hideCompletedActive;
             gui.UpdateAchievementsList();
         });
-    }
-
-    private static Button? EnsureHideCompletedButton(InventoryGui gui)
-    {
-        if (_hideCompletedButton != null)
-        {
-            return _hideCompletedButton;
-        }
-
-        Transform container = gui.m_achievementsCompletionRateText != null &&
-                              gui.m_achievementsCompletionRateText.transform.parent != null
-            ? gui.m_achievementsCompletionRateText.transform.parent
-            : gui.m_achievementsPanel.transform;
-
-        Transform? existing = container.Find(MainHideCompletedButtonName);
-        if (existing != null)
-        {
-            _hideCompletedButton = existing.GetComponent<Button>();
-            return _hideCompletedButton;
-        }
-
-        Button? template = EnsureMasterRevealButton(gui);
-        if (template == null)
-        {
-            return null;
-        }
-
-        GameObject clone = UnityEngine.Object.Instantiate(template.gameObject, container);
-        clone.name = MainHideCompletedButtonName;
-        clone.SetActive(true);
-        clone.transform.SetAsLastSibling();
-
-        LayoutElement layoutElement = clone.GetComponent<LayoutElement>() ?? clone.AddComponent<LayoutElement>();
-        layoutElement.ignoreLayout = true;
-
-        Button button = clone.GetComponent<Button>();
-        button.onClick = new Button.ButtonClickedEvent();
-
-        if (clone.transform is RectTransform rt)
-        {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(218f, 36f);
-            rt.anchoredPosition = new Vector2(22f, -25f);
-        }
-
-        _hideCompletedButton = button;
-        return _hideCompletedButton;
+        _hideCompletedButton.SetVisible(true);
+        _hideCompletedButton.SetState("Hide Completed", _hideCompletedActive);
     }
 
     private static void UpdateCheatedBanner(InventoryGui gui)

@@ -7,6 +7,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AchievementHelper.Services;
+using AchievementHelper.UI;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -26,9 +27,8 @@ internal static class AchievementsGuiPatches
     private static TMP_Text? _detailsHeaderText;
     private static Button? _revealButton;
     private static Button? _hideButton;
-    private static Button? _hideCompletedButton;
+    private static FilterToggleButton? _hideCompletedButton;
     private static bool _hideCompletedActive;
-    private static Color? _defaultHideButtonTextColor;
     private static readonly Dictionary<BiomeTier, AchievementDetailUnlockCondition> HiddenBiomeHeaders = new();
     private static readonly Dictionary<string, BiomeTier> StatToBiomeTier = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, string> WikiUrlCache = new(StringComparer.OrdinalIgnoreCase);
@@ -81,8 +81,6 @@ internal static class AchievementsGuiPatches
     private static readonly Color RevealedNameColor = new(0.88f, 0.88f, 0.88f, 1f);
     private static readonly Color RevealedProgressColor = new(1f, 0.85f, 0.4f, 1f);
     private static readonly Color HiddenColor = Color.gray;
-    private static readonly Color FilterActiveTextColor = new(1f, 0.92f, 0.55f, 1f);
-    private static readonly Color FilterActiveBgColor = new(0.85f, 0.65f, 0.2f, 1f);
 
     [HarmonyPrefix]
     [HarmonyPatch(nameof(AchievementsGui.OnOpenAchievementDetails))]
@@ -1066,56 +1064,54 @@ internal static class AchievementsGuiPatches
 
     private static void UpdateHideCompletedButton(AchievementsGui gui, Achievement achievement, bool show)
     {
-        Button? btn = EnsureCornerButton(gui, HideCompletedButtonName, "Hide Completed", ref _hideCompletedButton);
-        if (btn == null)
-        {
-            return;
-        }
-
-        btn.gameObject.SetActive(show);
         if (!show)
         {
+            _hideCompletedButton?.SetVisible(false);
             return;
         }
 
-        if (btn.transform is RectTransform rt)
+        if (_hideCompletedButton == null || !_hideCompletedButton.IsAlive)
         {
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0f, 0f);
-            rt.sizeDelta = new Vector2(196f, 34f);
-            rt.anchoredPosition = new Vector2(14f, 18f);
-        }
-
-        TMP_Text? label = btn.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
-        {
-            if (!_defaultHideButtonTextColor.HasValue)
+            Button? template = gui.m_achievementDetails.GetComponentInChildren<Button>(true);
+            if (template == null)
             {
-                _defaultHideButtonTextColor = label.color;
+                return;
             }
-            label.enableAutoSizing = false;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Overflow;
-            label.text = _hideCompletedActive ? "Hide Completed [ON]" : "Hide Completed [OFF]";
-            label.fontSize = 15f;
-            label.color = _hideCompletedActive ? FilterActiveTextColor : _defaultHideButtonTextColor.Value;
+
+            Transform container = template.transform.parent != null
+                ? template.transform.parent
+                : gui.m_achievementDetails.transform;
+
+            _hideCompletedButton = FilterToggleButton.CreateOrAttach(
+                container,
+                HideCompletedButtonName,
+                template,
+                new Vector2(0f, 0f),
+                new Vector2(0f, 0f),
+                new Vector2(14f, 18f),
+                new Vector2(196f, 34f),
+                () =>
+                {
+                    _hideCompletedActive = !_hideCompletedActive;
+                    gui.CloseDetails();
+                    gui.OnOpenAchievementDetails(achievement, true);
+                },
+                fontSize: 15f);
         }
 
-        Image? bg = btn.GetComponent<Image>();
-        if (bg != null)
+        if (_hideCompletedButton == null)
         {
-            bg.color = _hideCompletedActive ? FilterActiveBgColor : Color.white;
+            return;
         }
 
-        btn.transform.SetAsLastSibling();
-        btn.onClick = new Button.ButtonClickedEvent();
-        btn.onClick.AddListener(() =>
+        _hideCompletedButton.SetOnClick(() =>
         {
             _hideCompletedActive = !_hideCompletedActive;
             gui.CloseDetails();
             gui.OnOpenAchievementDetails(achievement, true);
         });
+        _hideCompletedButton.SetVisible(true);
+        _hideCompletedButton.SetState("Hide Completed", _hideCompletedActive);
     }
 
     private static int GetTotalConditionCount(Achievement achievement)

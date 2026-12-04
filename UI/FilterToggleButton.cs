@@ -41,7 +41,8 @@ internal sealed class FilterToggleButton
         Vector2 pivot,
         Vector2 anchoredPosition,
         Vector2 size,
-        Action onClick)
+        Action onClick,
+        float fontSize = 15f)
     {
         Transform? existing = parent.Find(name);
         if (existing != null)
@@ -100,13 +101,30 @@ internal sealed class FilterToggleButton
                 labelRt.offsetMax = new Vector2(-6f, -2f);
             }
             label.enableAutoSizing = false;
-            label.fontSize = 15f;
+            label.fontSize = fontSize;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
         }
 
         return new FilterToggleButton(button);
+    }
+
+    public void SetOnClick(Action onClick)
+    {
+        if (_button != null)
+        {
+            WireClick(_button, onClick);
+        }
+    }
+
+    public void SetLayout(Vector2 anchoredPosition, Vector2 size)
+    {
+        if (_button != null && _button.transform is RectTransform rt)
+        {
+            rt.anchoredPosition = anchoredPosition;
+            rt.sizeDelta = size;
+        }
     }
 
     public void SetVisible(bool visible)
@@ -127,19 +145,20 @@ internal sealed class FilterToggleButton
         }
     }
 
-    public void SetState(string text, bool active)
+    public void SetState(string baseText, bool active)
     {
         if (_button == null)
         {
             return;
         }
 
-        if (_lastText != text)
+        string formattedText = $"{baseText} [{(active ? "ON" : "OFF")}]";
+        if (_lastText != formattedText)
         {
-            _lastText = text;
+            _lastText = formattedText;
             if (_label != null)
             {
-                _label.text = text;
+                _label.text = formattedText;
             }
         }
 

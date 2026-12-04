@@ -304,7 +304,38 @@ internal static class BuildUiFilterPatches
         }
 
         button.SetVisible(true);
+        AlignFilterButtonToLastTab(buildUi, button);
         button.SetState($"Not Built ({BuildingFilterState.TotalMissingCount})", BuildingFilterState.FilterActive);
+    }
+
+    private static void AlignFilterButtonToLastTab(BuildUi buildUi, FilterToggleButton button)
+    {
+        Transform container = buildUi.m_tabContainer != null && buildUi.m_tabContainer.parent != null
+            ? buildUi.m_tabContainer.parent
+            : buildUi.transform;
+
+        if (buildUi.m_tabContainer is RectTransform tabContainerRt)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(tabContainerRt);
+        }
+
+        if (buildUi.m_tabButtons != null && buildUi.m_tabButtons.Count > 0 && container is RectTransform containerRt)
+        {
+            Button lastTab = buildUi.m_tabButtons[buildUi.m_tabButtons.Count - 1];
+            if (lastTab != null && lastTab.transform is RectTransform tabRt)
+            {
+                Vector3[] corners = new Vector3[4];
+                tabRt.GetWorldCorners(corners);
+                Vector3 topLeft = containerRt.InverseTransformPoint(corners[1]);
+                Vector3 topRight = containerRt.InverseTransformPoint(corners[2]);
+                float measuredWidth = topRight.x - topLeft.x;
+                if (measuredWidth > 140f && measuredWidth < 450f)
+                {
+                    float rightOffset = topRight.x - containerRt.rect.xMax;
+                    button.SetLayout(new Vector2(rightOffset, 4f), new Vector2(measuredWidth, 34f));
+                }
+            }
+        }
     }
 
     private static FilterToggleButton? EnsureFilterButton(BuildUi buildUi)
@@ -330,9 +361,10 @@ internal static class BuildUiFilterPatches
             template,
             anchor: new Vector2(1f, 1f),
             pivot: new Vector2(1f, 0f),
-            anchoredPosition: new Vector2(-8f, 4f),
-            size: new Vector2(175f, 32f),
-            onClick: () => BuildingFilterState.ToggleFilter(buildUi));
+            anchoredPosition: new Vector2(-24f, 4f),
+            size: new Vector2(235f, 34f),
+            onClick: () => BuildingFilterState.ToggleFilter(buildUi),
+            fontSize: 15f);
 
         return _filterButton;
     }

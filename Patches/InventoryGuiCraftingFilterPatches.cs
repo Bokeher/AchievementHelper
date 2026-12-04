@@ -206,19 +206,40 @@ internal static class InventoryGuiCraftingFilterPatches
         }
 
         Button? template = gui.m_craftButton != null ? gui.m_craftButton : gui.m_tabUpgrade;
+
+        float x = 12f;
+        float width = 190f;
+        RectTransform? listArea = gui.m_recipeListRoot != null
+            ? gui.m_recipeListRoot.parent as RectTransform
+            : null;
+        if (listArea != null)
+        {
+            Vector3[] corners = new Vector3[4];
+            listArea.GetWorldCorners(corners);
+            Vector3 bottomLeft = gui.m_crafting.InverseTransformPoint(corners[0]);
+            Vector3 bottomRight = gui.m_crafting.InverseTransformPoint(corners[3]);
+            float measuredWidth = bottomRight.x - bottomLeft.x;
+            if (measuredWidth > 140f && measuredWidth < 400f)
+            {
+                x = bottomLeft.x - gui.m_crafting.rect.xMin;
+                width = measuredWidth;
+            }
+        }
+
         _filterButton = FilterToggleButton.CreateOrAttach(
             gui.m_crafting,
             FilterButtonName,
             template,
             anchor: new Vector2(0f, 0f),
             pivot: new Vector2(0f, 1f),
-            anchoredPosition: new Vector2(6f, -6f),
-            size: new Vector2(185f, 32f),
+            anchoredPosition: new Vector2(x, -6f),
+            size: new Vector2(width, 34f),
             onClick: () =>
             {
                 _filterActive = !_filterActive;
                 gui.UpdateCraftingPanel(false);
-            });
+            },
+            fontSize: 14f);
 
         return _filterButton;
     }
