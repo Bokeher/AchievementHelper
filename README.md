@@ -26,9 +26,11 @@ Track `%` progress directly on locked achievement tiles while keeping bosses and
 ![Achievements Tab](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/01-achievements-tab.jpg)
 
 ### Biome Progression & Hide Completed
-Checklist achievements are grouped by biome progression with `completed / total` headers. Filter out finished entries with **Hide Completed**, or click any `???` entry whenever you want to see what's missing.
+Checklist achievements are grouped by biome progression with `completed / total` headers. Toggle **Hide Completed** to instantly show only what's left, or click any `???` entry whenever you want to reveal it.
 
-![Biome Grouping & Hide Completed](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/02-biome-grouping.jpg)
+| Filter OFF | Filter ON |
+| :---: | :---: |
+| ![Biome Grouping - Filter OFF](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/02-biome-grouping.jpg) | ![Biome Grouping - Filter ON](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/02-biome-grouping-on.jpg) |
 
 ### One-Click Valheim Wiki
 Click any revealed entry in a checklist to open its Valheim Wiki page directly in your browser.
@@ -38,7 +40,9 @@ Click any revealed entry in a checklist to open its Valheim Wiki page directly i
 ### Crafting & Cooking Filters
 Filter any crafting or cooking station to show only recipes still needed for achievements (`Not Crafted` / `Not Cooked` with remaining count), with `!` badges marking missing recipes.
 
-![Crafting & Cooking Filter](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/03-crafting-cooking.jpg)
+| Filter OFF | Filter ON |
+| :---: | :---: |
+| ![Crafting Filter - OFF](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/03-crafting-cooking.jpg) | ![Crafting Filter - ON](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/03-crafting-cooking-on.jpg) |
 
 ### Inventory & Chest Badges + Tooltips
 Spot missing achievement items directly in your inventory and chests with a corner `!` badge (configurable corner) and clear tooltips for uncrafted items, uncooked dishes, uneaten food, uncollected trophies, and uncaught fish.
@@ -48,7 +52,13 @@ Spot missing achievement items directly in your inventory and chests with a corn
 ### Building Menu Filter & Indicator
 Use the **Not Built** filter in your build menu to show only unbuilt achievement pieces, marked with a corner `!` badge and `Not built for achievement` under the piece description.
 
-![Building Menu Filter](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/05-building-menu.jpg)
+**Filter OFF**
+
+![Building Menu - Filter OFF](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/05-building-menu.jpg)
+
+**Filter ON**
+
+![Building Menu - Filter ON](https://raw.githubusercontent.com/Bokeher/AchievementHelper/main/docs/screenshots/05-building-menu-on.jpg)
 
 ### Enemy Health Bar Indicators
 Undefeated achievement enemies display a **crossed-swords** icon next to their health bar, and enemies whose trophy you haven't collected yet display a **trophy cup** icon.
